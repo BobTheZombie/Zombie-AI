@@ -31,7 +31,7 @@ pub enum AiRole {
     Assistant,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum AiRequestMode {
     Coding,
     Review,
