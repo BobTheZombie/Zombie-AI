@@ -3,12 +3,76 @@ use eframe::egui::{self, RichText};
 use crate::ai::AiRequest;
 use crate::app::state::PromptState;
 
+const FULL_STACK_BLUEPRINT: &str = r#"Build a production-ready SaaS web application called "LaunchPad" that helps founders track product-market fit.
+Project goals:
+- Multi-tenant authentication with admin, founder, and advisor roles.
+- Analytics dashboard sourced from a REST + WebSocket backend.
+- Billing integration using Stripe with monthly and annual plans.
+- Automated onboarding checklist with progress tracking and notifications.
+
+Deliverables Zenith should produce:
+- Proposed architecture diagram covering React front-end, Rust (Axum) API, PostgreSQL, and async workers.
+- Recommended repository layout, critical modules, and contracts between services.
+- Key implementation steps with code snippets for entry points, database models, and API handlers.
+- Testing and CI strategy, plus deployment guidance for Docker + Fly.io.
+"#;
+
+const MOBILE_APP_BLUEPRINT: &str = r#"Design a cross-platform mobile companion app named "FieldOps" for on-site technicians.
+Functional requirements:
+- Offline-first data capture with background sync when connectivity returns.
+- Map view with technician routes and job detail overlays.
+- Secure login with SSO (Azure AD) and granular role permissions.
+- Push notifications for urgent dispatches and schedule updates.
+
+Guidance requested:
+- Flutter architecture plan (state management, data layer, caching) and folder structure.
+- API contract expectations for coordinating with an existing Go backend.
+- Critical widgets/screens to implement first with example code stubs.
+- Testing pyramid and release checklist for the app stores.
+"#;
+
+const DATA_PLATFORM_BLUEPRINT: &str = r#"Help me build a data ingestion and analytics platform named "Northstar BI".
+Key capabilities:
+- Stream customer events from Kafka into a scalable warehouse.
+- Orchestrate nightly dbt transformations with data quality enforcement.
+- Serve metrics through a FastAPI service consumed by a React dashboard.
+- Implement role-based access control and lineage visibility for stakeholders.
+
+What I need from Zenith:
+- End-to-end architecture, including infrastructure components and observability.
+- Breakdown of Python/SQL packages, folder layout, and reusable utilities.
+- Stepwise implementation roadmap with testing and deployment hooks.
+- Suggestions for monitoring, alerting, and cost optimization.
+"#;
+
 pub struct PromptPanel;
 
 impl PromptPanel {
     pub fn ui(ui: &mut egui::Ui, state: &mut PromptState) -> Option<AiRequest> {
         ui.heading("Zenith GPT-5+ Co-Pilot");
         ui.separator();
+
+        egui::CollapsingHeader::new("Prompt blueprints for real apps")
+            .default_open(false)
+            .show(ui, |ui| {
+                ui.label(
+                    "Start from a curated specification and tweak the details for your product.",
+                );
+                ui.horizontal(|ui| {
+                    if ui.button("Full-stack SaaS starter").clicked() {
+                        state.input = FULL_STACK_BLUEPRINT.to_string();
+                        state.mode = crate::ai::AiRequestMode::Coding;
+                    }
+                    if ui.button("Mobile field ops app").clicked() {
+                        state.input = MOBILE_APP_BLUEPRINT.to_string();
+                        state.mode = crate::ai::AiRequestMode::Coding;
+                    }
+                    if ui.button("Data platform rollout").clicked() {
+                        state.input = DATA_PLATFORM_BLUEPRINT.to_string();
+                        state.mode = crate::ai::AiRequestMode::Coding;
+                    }
+                });
+            });
 
         egui::ComboBox::from_label("Interaction mode")
             .selected_text(format!("{:?}", state.mode))
